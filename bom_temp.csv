@@ -1,0 +1,21 @@
+Reference,Qty,Value,DNP,Exclude from BOM,Exclude from Board,Footprint,Datasheet
+BZ1,1,Buzzer,,,,Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical,~
+C1,1,470uF,,,,Capacitor_THT:CP_Radial_D8.0mm_P3.50mm,~
+"C2,C3,C6,C7,C8,C10,C11,C12,C13",9,100nF,,,,Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm,~
+"C4,C5,C9,C14",4,10uF,,,,Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm,~
+D1,1,SA5.0A,,,,Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal,~
+D2,1,LED_RGBK,,,,LED_THT:LED_D5.0mm-4_RGB,~
+F1,1,Polyfuse,,,,Fuse:Fuse_Bourns_MF-RHT050,~
+J1,1,Conn_01x02_Pin,,,,Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical,~
+J2,1,AMS1117-3.3,,,,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical,~
+J3,1,AHT20+BMP280,,,,Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical,~
+J4,1,MEMS CH4 Sensor,,,,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical,~
+J5,1,MEMS Smoke Sensor,,,,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical,~
+Q1,1,2N2222,,,,Package_TO_SOT_THT:TO-92_Inline,https://www.onsemi.com/pub/Collateral/BC550-D.pdf
+"R1,R2,R3",3,1k,,,,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,~
+R4,1,330,,,,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,~
+"R5,R6",2,220,,,,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,~
+R7,1,10k,,,,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,~
+R8,1,100k,,,,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,~
+SW1,1,RESET,,,,Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical,https://www.ckswitches.com/media/1482/kms.pdf
+U1,1,ESP32-C3_SUPERMINI_TH,,,,ESP32-C3_SUPERMINI_TH:MODULE_ESP32-C3_SUPERMINI_TH,

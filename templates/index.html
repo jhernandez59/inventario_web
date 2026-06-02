@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Inventario</title>
+    <style>
+        .resaltado {
+            background-color: yellow;
+            font-weight: bold;
+        }
+
+        .estado-PENDIENTE {
+            color: orange;
+            font-weight: bold;
+        }
+
+        .estado-RECIBIDA {
+            color: green;
+            font-weight: bold;
+        }
+
+        .estado-orden {
+
+            padding: 4px 10px;
+
+            border-radius: 6px;
+
+            font-weight: bold;
+
+            font-size: 13px;
+        }
+
+        .estado-PENDIENTE {
+
+            background: #ffe9b3;
+
+            color: #946200;
+        }
+
+        .estado-RECIBIDA {
+
+            background: #d4f8d4;
+
+            color: #146814;
+        }
+
+        .orden-seleccionada {
+
+            background-color: #dfefff;
+
+            transition: 0.2s;
+        }
+
+        .contenedor-resumen {
+
+            display: flex;
+
+            gap: 15px;
+
+            margin-bottom: 20px;
+
+            flex-wrap: wrap;
+        }
+
+        .card-resumen {
+
+            background: #f4f4f4;
+
+            border-radius: 10px;
+
+            padding: 15px;
+
+            min-width: 180px;
+
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+
+            font-size: 14px;
+        }
+
+        .card-resumen h3 {
+
+            margin: 0 0 10px 0;
+
+            font-size: 16px;
+        }
+
+        .card-resumen .valor {
+
+            font-size: 28px;
+
+            font-weight: bold;
+        }
+
+        .filtros-ordenes {
+
+            display: flex;
+
+            gap: 10px;
+
+            margin-bottom: 15px;
+
+            flex-wrap: wrap;
+        }
+
+        .filtros-ordenes input,
+        .filtros-ordenes select {
+
+            padding: 8px;
+
+            border-radius: 6px;
+
+            border: 1px solid #ccc;
+        }
+
+        .paginacion {
+
+            display: flex;
+
+            gap: 10px;
+
+            margin-top: 20px;
+
+            align-items: center;
+        }
+
+        .paginacion button {
+
+            padding: 6px 12px;
+
+            border: none;
+
+            border-radius: 6px;
+
+            cursor: pointer;
+        }
+
+        .alerta-stock {
+
+            background: #ffe5e5;
+
+            border-left: 6px solid #ff4d4d;
+
+            padding: 12px;
+
+            margin-bottom: 10px;
+
+            border-radius: 6px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>📦 Sistema de Inventario</h1>
+
+    <!-- ========================= -->
+    <!-- 🧾 IMPORTAR BOM -->
+    <!-- ========================= -->
+
+    <h2>📂 Importar BOM</h2>
+
+    <form id="formImportarBOM">
+
+        <input type="text" id="nombreProyecto" placeholder="Nombre proyecto" required>
+
+        <input type="text" id="versionProyecto" placeholder="Versión" value="v1.0">
+
+        <input type="file" id="archivoBOM" accept=".csv" required>
+
+        <button type="submit">
+            🚀 Importar BOM
+        </button>
+
+    </form>
+
+    <p id="resultadoImportacion"></p>
+
+    <hr>
+
+    <h2>🔄 Sincronización</h2>
+
+    <button id="btnSyncInventario">
+        🔄 Sincronizar Inventario
+    </button>
+
+    <p id="resultadoSync"></p>
+
+    <hr>
+
+    <!-- ========================= -->
+    <!-- 🔍 COMPARAR BOMs -->
+    <!-- ========================= -->
+
+    <h2>🔍 Comparar BOMs</h2>
+
+    <form id="formCompararBOM">
+
+        <select id="bomA"></select>
+
+        <select id="bomB"></select>
+
+        <button type="submit">
+            🔍 Comparar
+        </button>
+
+    </form>
+
+    <div id="resultadoComparacion"></div>
+
+    <hr>
+
+    <!-- ========================= -->
+    <!-- 🧾 FORMULARIO DE COMPRA -->
+    <!-- ========================= -->
+
+    <h2>Registrar Compra</h2>
+
+    <form id="formCompra">
+        <input type="number" id="componente_id" placeholder="ID componente" required>
+        <input type="number" id="cantidad" placeholder="Cantidad" required>
+        <button type="submit">Registrar</button>
+    </form>
+
+    <p id="mensaje"></p>
+
+    <hr>
+
+    <!-- ========================= -->
+    <!-- 📦 INVENTARIO -->
+    <!-- ========================= -->
+
+    <h2>Inventario</h2>
+
+    <!-- Filtro de búsqueda (no implementado aún) -->
+    <input type="text" id="busqueda" placeholder="Buscar componente (ej: 10k, ESP32)">
+    <br><br>
+
+    <table border="1">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Cantidad</th>
+            </tr>
+        </thead>
+        <tbody id="tablaInventario"></tbody>
+    </table>
+
+    <p id="total"></p>
+
+    <hr>
+
+    <!-- ========================= -->
+    <!-- 📜 MOVIMIENTOS -->
+    <!-- ========================= -->
+
+    <h2>Historial de Movimientos</h2>
+
+    <!-- Filtro de búsqueda (no implementado aún) -->
+    <!-- El mismo filtro se usa para inventario y movimientos -->
+
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Fecha</th>
+                <th>Componente</th>
+                <th>Tipo</th>
+                <th>Cantidad</th>
+                <th>Referencia</th>
+            </tr>
+        </thead>
+        <tbody id="tablaMovimientos"></tbody>
+    </table>
+
+    <!-- Historial de Producción -->
+    <h3>📜 Historial de Producción</h3>
+    <table border="1">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Proyecto</th>
+                <th>Cantidad</th>
+                <th>Fecha</th>
+            </tr>
+        </thead>
+        <tbody id="tablaProduccionHistorial"></tbody>
+    </table>
+
+    <!-- Produccion -->
+    <hr>
+
+    <h2>🏭 Producción</h2>
+
+    <form id="formProduccion">
+        <select id="proyecto_id" required>
+            <option value="">Seleccione un proyecto</option>
+        </select>
+        <input type="number" id="cantidad_producir" min="1" value="1" required>
+
+        <button type="submit">Simular</button>
+    </form>
+
+    <p id="resultadoProduccion"></p>
+
+    <h3>📊 Detalle</h3>
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Componente</th>
+                <th>Disponible</th>
+                <th>Necesario</th>
+                <th>Faltante</th>
+                <th>Equivalentes</th>
+            </tr>
+        </thead>
+        <tbody id="tablaProduccion"></tbody>
+    </table>
+
+    <h3>🛒 Sugerencias de compra</h3>
+    <ul id="listaCompras"></ul>
+    <button id="btnComprar" style="display:none;">
+        🛒 Comprar sugerencias
+    </button>
+
+    <button id="btnProducir" style="display:none;">✅ Ejecutar Producción</button>
+
+
+    <!-- ========================= -->
+    <!-- 📊 ORDENES DE COMPRA -->
+    <!-- ========================= -->
+    <hr>
+
+    <h2>🛒 Órdenes de Compra</h2>
+
+    <h2>Resumen Compras</h2>
+
+    <div id="resumenCompras" class="contenedor-resumen">
+
+    </div>
+
+    <div class="filtros-ordenes">
+
+        <input type="text" id="buscarOrden" placeholder="Buscar ID...">
+
+        <select id="filtroEstado">
+
+            <option value="">
+                Todos
+            </option>
+
+            <option value="PENDIENTE">
+                Pendientes
+            </option>
+
+            <option value="RECIBIDA">
+                Recibidas
+            </option>
+
+        </select>
+
+    </div>
+
+    <table>
+
+        <thead>
+            <tr>
+                <th onclick="ordenarOrdenes('id')">
+                    ID
+                </th>
+
+                <th onclick="ordenarOrdenes('fecha')">
+                    Fecha
+                </th>
+
+                <th onclick="ordenarOrdenes('estado')">
+                    Estado
+                </th>
+
+                <th onclick="ordenarOrdenes('total')">
+                    Total
+                </th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+
+        <tbody id="tablaOrdenesCompra">
+
+        </tbody>
+
+    </table>
+
+    <div id="paginacionOrdenes" class="paginacion">
+
+    </div>
+
+    <h3 id="tituloDetalleOrden">
+        Detalle Orden
+    </h3>
+
+    <div id="panelDetalleOrden">
+
+        <p id="infoDetalleOrden">
+            Seleccione una orden...
+        </p>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Componente</th>
+                    <th>Cantidad</th>
+                    <th>Precio Unitario</th>
+                    <th>Subtotal</th>
+                </tr>
+            </thead>
+
+            <tbody id="tablaDetalleOrden">
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <!-- ========================= -->
+    <!-- 📊 Graficos MENSUALES -->
+    <!-- ========================= -->
+
+    <h2>Compras Mensuales</h2>
+
+    <div style="max-width: 900px; height: 360px;">
+        <canvas id="graficoCompras"></canvas>
+    </div>
+
+    <h2>Estado Órdenes</h2>
+
+    <div style="max-width: 900px; height: 360px;">
+        <canvas id="graficoEstadoOrdenes"></canvas>
+    </div>
+
+    <h2>Top Componentes Comprados</h2>
+
+    <div style="max-width: 900px; height: 360px;">
+        <canvas id="graficoTopComponentes"></canvas>
+    </div>
+
+    <h2>
+        Top Componentes Consumidos
+    </h2>
+
+    <div style="max-width: 900px; height: 360px;">
+        <canvas id="graficoTopConsumidos"></canvas>
+    </div>
+
+    <h2>
+        ⚠️ Alertas Inventario
+    </h2>
+
+    <div id="alertasStock">
+
+    </div>
+
+
+    <!-- ========================= -->
+    <!-- ⚙️ JAVASCRIPT -->
+    <!-- ========================= -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="/static/js/app.js"></script>
+</body>
+
+</html>
