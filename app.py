@@ -1,7 +1,7 @@
 from flask import Flask, jsonify, request, render_template
 from modules.inventario import obtener_estado_inventario
 from modules.movimientos import obtener_historial_movimientos, obtener_tipo_movimiento_id
-from modules.compras import registrar_compra, crear_orden_compra, recibir_orden_compra
+from modules.compras import recibir_item_orden, registrar_compra, crear_orden_compra, recibir_orden_compra
 from modules.produccion import leer_bom, procesar_produccion, rollback_produccion, simular_produccion
 from modules.database import get_connection
 from modules.proyectos import obtener_proyectos
@@ -535,6 +535,7 @@ def obtener_detalle_orden(orden_id):
             d.componente_id,
             c.valor AS nombre,
             d.cantidad,
+            d.cantidad_recibida,       
             d.precio_unitario
 
         FROM OrdenCompraDetalle d
@@ -934,7 +935,65 @@ def stock_bajo():
 
     return jsonify(datos)
 
+# ==========================================
+# Endpoint para recibir un item específico de una orden de compra
+# ==========================================
+@app.route(
+    "/api/recibir_item_orden",
+    methods=["POST"]
+)
+def endpoint_recibir_item_orden():
 
+    datos = request.get_json()
+
+    detalle_id = datos.get("detalle_id")
+    cantidad = datos.get("cantidad")
+
+    if not detalle_id:
+
+        return jsonify({
+            "éxito": False,
+            "mensaje": "Falta detalle_id"
+        }), 400
+
+    if not cantidad:
+
+        return jsonify({
+            "éxito": False,
+            "mensaje": "Falta cantidad"
+        }), 400
+
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    try:
+
+        resultado = recibir_item_orden(
+
+            cursor,
+            detalle_id,
+            cantidad
+
+        )
+
+        conn.commit()
+
+        return jsonify(resultado)
+
+    except Exception as e:
+
+        conn.rollback()
+
+        return jsonify({
+
+            "éxito": False,
+            "mensaje": str(e)
+
+        }), 500
+
+    finally:
+
+        conn.close()
 
 if __name__ == "__main__":
     app.run(debug=True)

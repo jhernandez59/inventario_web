@@ -2,9 +2,10 @@ let inventarioData = [];
 let movimientosData = [];
 let sugerenciasGlobal = [];
 let ordenesCompra = [];
-let ordenActual = "id";
+let ordenesOrdenActual = "id";
 let direccionOrden = "desc";
 let paginaActual = 1;
+let ordenSeleccionadaId = null;
 
 const ordenesPorPagina = 5;
 
@@ -805,11 +806,11 @@ function aplicarFiltrosOrdenes() {
 
     filtradas.sort((a, b) => {
 
-        let valorA = a[ordenActual];
-        let valorB = b[ordenActual];
+        let valorA = a[ordenesOrdenActual];
+        let valorB = b[ordenesOrdenActual];
 
         // fechas
-        if (ordenActual === "fecha") {
+        if (ordenesOrdenActual === "fecha") {
 
             valorA = new Date(valorA);
 
@@ -961,7 +962,7 @@ function ordenarOrdenes(campo) {
 
     // cambiar dirección si es mismo campo
 
-    if (ordenActual === campo) {
+    if (ordenesOrdenActual === campo) {
 
         direccionOrden =
             direccionOrden === "asc"
@@ -971,7 +972,7 @@ function ordenarOrdenes(campo) {
 
     else {
 
-        ordenActual = campo;
+        ordenesOrdenActual = campo;
 
         direccionOrden = "asc";
     }
@@ -1041,11 +1042,15 @@ async function recibirOrden(orden_id) {
     await cargarOrdenesCompra();
     await cargarMovimientos();
     await cargarResumenCompras();
+
+    await verDetalleOrden(orden_id);
 }
 
 async function verDetalleOrden(
     orden_id
 ) {
+
+    ordenSeleccionadaId = orden_id;
 
     seleccionarOrden(orden_id);
 
@@ -1102,6 +1107,39 @@ function renderDetalleOrden(
 
     items.forEach(item => {
 
+        const pendiente =
+            item.cantidad - item.cantidad_recibida;
+
+        let accion = "";
+
+        if (pendiente > 0) {
+
+            accion = `
+
+            <button
+                onclick="recibirItemOrden(
+
+                    ${item.id},
+
+                    ${pendiente}
+
+                )">
+
+                📦 Recibir
+
+            </button>
+
+            `;
+        } else {
+
+            accion = "✅ Completo";
+        }
+
+        const estadoLinea =
+            pendiente === 0
+                ? "✅"
+                : "⏳";
+
         const subtotal =
             item.cantidad *
             item.precio_unitario;
@@ -1111,10 +1149,17 @@ function renderDetalleOrden(
         tabla.innerHTML += `
 
             <tr>
+                <td>${estadoLinea}</td>
 
                 <td>${item.nombre}</td>
 
                 <td>${item.cantidad}</td>
+
+                <td>${item.cantidad_recibida}</td>
+
+                <td>${pendiente}</td>
+
+                <td>${accion}</td>
 
                 <td>
                     $${item.precio_unitario}
@@ -1502,6 +1547,73 @@ async function cargarGraficoTopConsumidos() {
     });
 }
 
+// =========================
+// 📦 RECIBIR ITEM ORDEN COMPRA
+// =========================
+async function recibirItemOrden(
+    detalle_id,
+    pendiente
+) {
+
+    const cantidad = parseInt(
+
+        prompt(
+
+            `Pendiente: ${pendiente}\n\nCantidad a recibir:`
+        )
+
+    );
+
+    if (
+
+        isNaN(cantidad) ||
+
+        cantidad <= 0
+
+    ) {
+
+        return;
+    }
+
+    const res = await fetch(
+
+        "/api/recibir_item_orden",
+
+        {
+
+            method: "POST",
+
+            headers: {
+
+                "Content-Type":
+                    "application/json"
+
+            },
+
+            body: JSON.stringify({
+
+                detalle_id,
+                cantidad
+
+            })
+
+        }
+
+    );
+
+    const data = await res.json();
+
+    alert(data.mensaje);
+
+    await cargarOrdenesCompra();
+
+    if (ordenSeleccionadaId) {
+        await verDetalleOrden(ordenSeleccionadaId);
+    }
+
+    await cargarInventario();
+
+}
 
 // ======================================
 // Alertas
