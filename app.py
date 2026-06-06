@@ -1,8 +1,8 @@
 from flask import Flask, jsonify, request, render_template
-from modules.inventario import obtener_estado_inventario
+from modules.inventario import obtener_estado_inventario, registrar_scrap
 from modules.movimientos import obtener_historial_movimientos, obtener_tipo_movimiento_id
 from modules.compras import recibir_item_orden, registrar_compra, crear_orden_compra, recibir_orden_compra
-from modules.produccion import leer_bom, procesar_produccion, rollback_produccion, simular_produccion
+from modules.produccion import leer_bom, obtener_costo_produccion, obtener_detalle_costos_produccion, procesar_produccion, rollback_produccion, simular_produccion
 from modules.database import get_connection
 from modules.proyectos import obtener_proyectos
 import modules.bom_import
@@ -239,35 +239,89 @@ def endpoint_simular_produccion():
     
 @app.route("/api/produccion", methods=['GET'])
 def obtener_produccion():
+
     try:
+
         conn = get_connection()
         cursor = conn.cursor()
 
         cursor.execute("""
-            SELECT 
+
+            SELECT
+
                 p.id,
                 p.proyecto_id,
+
                 pr.nombre AS proyecto_nombre,
+
                 p.cantidad,
                 p.fecha,
                 p.estado
+
             FROM Produccion p
+
             LEFT JOIN Proyectos pr
                 ON p.proyecto_id = pr.id
+
             ORDER BY p.fecha DESC
+
             LIMIT 50
+
         """)
 
-        produccion = [dict(row) for row in cursor.fetchall()]
+        produccion = []
+
+        for row in cursor.fetchall():
+
+            item = dict(row)
+
+            costo = obtener_costo_produccion(
+
+                cursor,
+
+                item["id"]
+
+            )
+
+            item["costo_total"] = (
+
+                costo["costo_total"]
+
+                if costo["éxito"]
+
+                else 0
+
+            )
+
+            item["costo_unitario"] = (
+
+                costo["costo_unitario"]
+
+                if costo["éxito"]
+
+                else 0
+
+            )
+
+            produccion.append(item)
+
         conn.close()
 
         return jsonify({
+
             "total": len(produccion),
+
             "produccion": produccion
+
         })
 
     except Exception as e:
-        return jsonify({"error": str(e)}), 500
+
+        return jsonify({
+
+            "error": str(e)
+
+        }), 500
 
 @app.route("/api/compra", methods=['POST'])
 def registrar_compra_endpoint():
@@ -994,6 +1048,145 @@ def endpoint_recibir_item_orden():
     finally:
 
         conn.close()
+
+# ==========================================
+# Endpoint para registrar un scrap de componentes
+# ==========================================
+@app.route(
+    "/api/scrap",
+    methods=["POST"]
+)
+def endpoint_scrap():
+
+    # Validar datos de entrada
+    datos = request.get_json()
+
+    componente_id = datos.get(
+        "componente_id"
+    )
+
+    cantidad = datos.get(
+        "cantidad"
+    )
+
+    motivo = datos.get(
+        "motivo"
+    )
+
+    if not componente_id:
+
+        return jsonify({
+
+            "éxito": False,
+
+            "mensaje":
+                "Falta componente_id"
+
+        }), 400
+
+    if not cantidad:
+
+        return jsonify({
+
+            "éxito": False,
+
+            "mensaje":
+                "Falta cantidad"
+
+        }), 400
+
+    # Registrar scrap en DB
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    try:
+
+        resultado = registrar_scrap(
+
+            cursor,
+
+            componente_id,
+
+            cantidad,
+
+            motivo
+
+        )
+
+        conn.commit()
+
+        return jsonify(
+            resultado
+        )
+
+    except Exception as e:
+
+        conn.rollback()
+
+        return jsonify({
+
+            "éxito": False,
+
+            "mensaje": str(e)
+
+        }), 500
+
+    finally:
+
+        conn.close()
+
+# ==========================================
+# Endpoint para obtener el costo de producción de una orden de producción
+# ==========================================
+@app.route(
+    "/api/costo_produccion/<int:produccion_id>"
+)
+def endpoint_costo_produccion(
+    produccion_id
+):
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    resultado = obtener_costo_produccion(
+    cursor,
+    produccion_id
+    )
+
+    conn.close()
+    return jsonify(resultado)
+
+# ==========================================
+# Endpoint para obtener el detalle de costos de una orden de producción
+# ==========================================
+@app.route(
+    "/api/produccion/<int:produccion_id>/costos"
+)
+def endpoint_detalle_costos(
+    produccion_id
+):
+
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    try:
+
+        detalle = (
+            obtener_detalle_costos_produccion(
+
+                cursor,
+
+                produccion_id
+
+            )
+        )
+
+        return jsonify(detalle)
+
+    finally:
+
+        conn.close()
+
+
 
 if __name__ == "__main__":
     app.run(debug=True)

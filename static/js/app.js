@@ -200,6 +200,22 @@ function renderInventario(lista) {
             <tr>
                 <td>${nombreResaltado}</td>
                 <td>${item.cantidad_actual}</td>
+                <td>
+
+                    <button
+                        onclick="registrarScrap(
+
+                            ${item.componente_id},
+
+                            '${item.nombre}'
+
+                        )">
+
+                        🔥 Scrap
+
+                    </button>
+
+                </td>
             </tr>
         `;
         tabla.innerHTML += fila;
@@ -229,6 +245,102 @@ function renderMovimientos(lista) {
         tabla.innerHTML += fila;
     });
 }
+
+// =========================
+// 🔥 REGISTRAR SCRAP
+// =========================
+async function registrarScrap(
+    componente_id,
+    nombre
+) {
+
+    const cantidad = parseInt(
+
+        prompt(
+
+            `SCRAP de ${nombre}\n\nCantidad:`
+        )
+
+    );
+
+    if (
+
+        isNaN(cantidad) ||
+
+        cantidad <= 0
+
+    ) {
+
+        return;
+    }
+
+    const motivo = prompt(
+
+        "Motivo del SCRAP:"
+    );
+
+    if (!motivo) {
+
+        return;
+    }
+
+    // confirmar acción SCRAP
+    const confirmar = confirm(
+
+        `¿Registrar SCRAP de ${cantidad} unidades?`
+
+    );
+
+    if (!confirmar) {
+
+        return;
+    }
+
+    const res = await fetch(
+
+        "/api/scrap",
+
+        {
+
+            method: "POST",
+
+            headers: {
+
+                "Content-Type":
+                    "application/json"
+
+            },
+
+            body: JSON.stringify({
+
+                componente_id,
+
+                cantidad,
+
+                motivo
+
+            })
+
+        }
+
+    );
+
+    const data = await res.json();
+
+    alert(
+        data.mensaje
+    );
+
+    if (data.éxito) {
+
+        cargarInventario();
+
+        cargarMovimientos();
+
+    }
+}
+
+
 
 // < !--Filtro de búsqueda-- >
 document.getElementById("busqueda").addEventListener("input", function () {
@@ -363,7 +475,32 @@ async function cargarProduccion() {
                         `
                     : "❌ Cancelada"}
                     </td>
-            </tr>
+                    <td>
+                        ${p.costo_total > 0
+                    ? `$${p.costo_total.toFixed(2)}`
+                    : "N/D"
+                }
+                    </td>
+
+                    <td>
+                        ${p.costo_unitario > 0
+                    ? `$${p.costo_unitario.toFixed(2)}`
+                    : "N/D"
+                }
+                    </td>
+
+                    <td>
+                        ${p.costo_total > 0
+                            ? `
+                                <button
+                                    onclick="verCostosProduccion(${p.id})">
+                                    👁 Costos
+                                </button>
+                            `
+                            : "N/D"
+                        }
+                    </td>
+                </tr>
             `;
         });
 
@@ -371,6 +508,74 @@ async function cargarProduccion() {
         console.error("Error cargando producción:", error);
     }
 }
+
+// Ver desglose de costos de producción
+async function verCostosProduccion(
+    produccion_id
+) {
+
+    const res = await fetch(
+
+        `/api/produccion/${produccion_id}/costos`
+
+    );
+
+    const data = await res.json();
+
+    const tabla = document.getElementById(
+        "tablaCostosProduccion"
+    );
+
+    tabla.innerHTML = "";
+
+    let total = 0;
+
+    data.forEach(item => {
+
+        total += item.subtotal;
+
+        tabla.innerHTML += `
+
+            <tr>
+
+                <td>${item.componente}</td>
+
+                <td>${item.cantidad}</td>
+
+                <td>$${item.costo_unitario.toFixed(2)}</td>
+
+                <td>$${item.subtotal.toFixed(2)}</td>
+
+            </tr>
+
+        `;
+    });
+
+    tabla.innerHTML += `
+
+        <tr>
+
+            <td colspan="3">
+
+                <strong>Total</strong>
+
+            </td>
+
+            <td>
+
+                <strong>
+
+                    $${total.toFixed(2)}
+
+                </strong>
+
+            </td>
+
+        </tr>
+
+    `;
+}
+
 
 // Revertir producción
 async function rollbackProduccion(produccion_id) {

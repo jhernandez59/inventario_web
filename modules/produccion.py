@@ -389,23 +389,51 @@ def ejecutar_produccion(cursor, proyecto_id: int, cantidad: int):
     # registrar consumo de componentes (plan_consumo)
     for item in resultado_simulacion["plan_consumo"]:
 
+        # Leer costo unitario del componente
+        cursor.execute("""
+
+            SELECT costo_unitario
+
+            FROM Componentes
+
+            WHERE id = ?
+
+        """, (
+
+            item["componente_id"],
+
+        ))
+
+        componente = cursor.fetchone()
+
+        costo_unitario = 0
+
+        if componente:
+
+            costo_unitario = (
+                componente["costo_unitario"]
+                or 0
+            )
+
         cursor.execute("""
 
             INSERT INTO ConsumoProduccion (
 
                 produccion_id,
                 componente_id,
-                cantidad
+                cantidad, 
+                costo_unitario
 
             )
 
-            VALUES (?, ?, ?)
+            VALUES (?, ?, ?, ?)
 
         """, (
 
         produccion_id,
         item["componente_id"],
-        item["cantidad"]
+        item["cantidad"],
+        costo_unitario
 
     ))
 
@@ -569,3 +597,127 @@ def rollback_produccion(cursor, produccion_id: int):
         "mensaje":
             f"Producción {produccion_id} revertida correctamente"
     }
+
+# Función para registrar el costo de un producto terminado
+def obtener_costo_produccion(
+    cursor,
+    produccion_id
+):
+
+    cursor.execute("""
+
+        SELECT
+
+            SUM(
+                cantidad * costo_unitario
+            ) AS costo_total
+
+        FROM ConsumoProduccion
+
+        WHERE produccion_id = ?
+
+    """, (produccion_id,))
+
+    resultado = cursor.fetchone()
+
+    costo_total = (
+        resultado["costo_total"]
+        or 0
+    )
+
+    cursor.execute("""
+
+        SELECT cantidad
+
+        FROM Produccion
+
+        WHERE id = ?
+
+    """, (produccion_id,))
+
+    produccion = cursor.fetchone()
+
+    if not produccion:
+
+        return {
+
+            "éxito": False,
+
+            "mensaje":
+                "Producción no encontrada"
+
+        }
+
+    cantidad_producida = (
+        produccion["cantidad"]
+    )
+
+    costo_unitario = 0
+
+    if cantidad_producida > 0:
+
+        costo_unitario = (
+
+            costo_total /
+
+            cantidad_producida
+
+        )
+
+    return {
+
+        "éxito": True,
+
+        "costo_total":
+            round(costo_total, 2),
+
+        "costo_unitario":
+            round(costo_unitario, 2)
+
+    }
+
+# Función para obtener detalle de costos por componente en una producción
+def obtener_detalle_costos_produccion(
+    cursor,
+    produccion_id
+):
+
+    cursor.execute("""
+    
+        SELECT
+
+            cp.componente_id,
+
+            c.valor AS componente,
+
+            cp.cantidad,
+
+            cp.costo_unitario,
+
+            (
+                cp.cantidad *
+                cp.costo_unitario
+            ) AS subtotal
+
+        FROM ConsumoProduccion cp
+
+        LEFT JOIN Componentes c
+        ON cp.componente_id = c.id
+
+        WHERE cp.produccion_id = ?
+
+        ORDER BY subtotal DESC
+
+    """, (
+
+        produccion_id,
+
+    ))
+
+    return [
+
+        dict(row)
+
+        for row in cursor.fetchall()
+
+    ]
