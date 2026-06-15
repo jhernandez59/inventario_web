@@ -491,14 +491,14 @@ async function cargarProduccion() {
 
                     <td>
                         ${p.costo_total > 0
-                            ? `
+                    ? `
                                 <button
                                     onclick="verCostosProduccion(${p.id})">
                                     👁 Costos
                                 </button>
                             `
-                            : "N/D"
-                        }
+                    : "N/D"
+                }
                     </td>
                 </tr>
             `;
@@ -833,6 +833,50 @@ function mostrarResultadoProduccion(data) {
             </button>
         </li>
         `;
+    }
+
+    // 🔥 RESUMEN DE COSTOS
+    const resumenCostos = document.getElementById("resumenCostos");
+
+    if (
+        data.puede_producir &&
+        data.costo_estimado !== undefined
+    ) {
+
+        resumenCostos.innerHTML = `
+
+        <h3>💰 Costos Estimados</h3>
+
+        <p>
+
+            Costo Total:
+
+            <strong>
+
+                $${data.costo_estimado.toFixed(2)}
+
+            </strong>
+
+        </p>
+
+        <p>
+
+            Costo por Unidad:
+
+            <strong>
+
+                $${data.costo_unitario_estimado.toFixed(2)}
+
+            </strong>
+
+        </p>
+
+    `;
+
+    } else {
+
+        resumenCostos.innerHTML = "";
+
     }
 
     // 🔥 CONTROLAR evento del botón de crear orden de compra

@@ -291,6 +291,20 @@ def simular_produccion(cursor, proyecto_id: int, cantidad: int):
     print("🔥 PUEDE PRODUCIR:")
     print(puede_producir)
 
+    # Costos
+    costos = calcular_costo_estimado(
+
+        cursor,
+
+        plan_consumo,
+
+        cantidad
+
+    )
+
+
+
+
     return {
         "éxito": True,
         "puede_producir": puede_producir,
@@ -306,7 +320,13 @@ def simular_produccion(cursor, proyecto_id: int, cantidad: int):
 
         "detalle": detalle,
         "sugerencias_compra": sugerencias,
-        "plan_consumo": plan_consumo
+        "plan_consumo": plan_consumo, 
+
+        "costo_estimado":
+        costos["costo_total"],
+
+        "costo_unitario_estimado":
+            costos["costo_unitario"]
     }
 
 def ejecutar_produccion(cursor, proyecto_id: int, cantidad: int):
@@ -721,3 +741,66 @@ def obtener_detalle_costos_produccion(
         for row in cursor.fetchall()
 
     ]
+
+# Función para calcular costo estimado de producción antes de ejecutarla
+def calcular_costo_estimado(
+    cursor,
+    plan_consumo,
+    cantidad_producir
+):
+
+    costo_total = 0
+
+    for item in plan_consumo:
+
+        cursor.execute("""
+
+            SELECT costo_unitario
+
+            FROM Componentes
+
+            WHERE id = ?
+
+        """, (
+
+            item["componente_id"],
+
+        ))
+
+        componente = cursor.fetchone()
+
+        if not componente:
+
+            continue
+
+        costo_total += (
+
+            item["cantidad"]
+
+            *
+
+            (componente["costo_unitario"] or 0)
+
+        )
+
+    costo_unitario = 0
+
+    if cantidad_producir > 0:
+
+        costo_unitario = (
+
+            costo_total /
+
+            cantidad_producir
+
+        )
+
+    return {
+
+        "costo_total":
+            round(costo_total, 2),
+
+        "costo_unitario":
+            round(costo_unitario, 2)
+
+    }    
