@@ -522,6 +522,12 @@ async function verCostosProduccion(
 
     const data = await res.json();
 
+    document.getElementById(
+        "tituloCostosProduccion"
+    ).innerText =
+
+        `💰 Costos Producción #${produccion_id}`;
+
     const tabla = document.getElementById(
         "tablaCostosProduccion"
     );
@@ -1864,6 +1870,187 @@ async function recibirItemOrden(
 
 }
 
+// =========================
+//  Costos por proyecto
+// =========================
+function cargarCostosProyecto() {
+
+    fetch("/api/costos_proyecto")
+
+        .then(r => r.json())
+
+        .then(data => {
+
+            let tabla = document.getElementById(
+                "tablaCostosProyecto"
+            );
+
+            tabla.innerHTML = "";
+
+            data.proyectos.forEach(item => {
+
+                tabla.innerHTML += `
+
+                    <tr>
+                        <td>
+
+                            ${item.proyecto_id}
+
+                        </td>
+
+                        <td>
+
+                            ${item.proyecto}
+
+                        </td>
+
+                        <td>
+
+                            ${item.producciones}
+
+                        </td>
+
+                        <td>
+
+                            ${item.unidades}
+
+                        </td>
+
+                        <td>
+
+                            $${item.costo_total.toFixed(2)}
+
+                        </td>
+
+                        <td>
+
+                            $${item.costo_promedio.toFixed(2)}
+
+                        </td>
+
+                        <td>
+
+                            <button
+                                onclick="verProduccionesProyecto(
+                                    ${item.proyecto_id}
+                                )">
+
+                                👁 Producciones
+
+                            </button>
+
+                        </td>
+
+                    </tr>
+
+                `;
+
+            });
+
+        });
+
+}
+
+// =========================
+//  Ver producciones por proyecto
+// =========================
+function verProduccionesProyecto(proyecto_id) {
+
+    fetch(
+
+        `/api/costos_proyecto/${proyecto_id}`
+
+    )
+
+        .then(r => r.json())
+
+        .then(data => {
+
+            const tabla = document.getElementById(
+                "tablaProduccionesProyecto"
+            );
+
+            tabla.innerHTML = "";
+
+            if (
+
+                data.producciones.length === 0
+
+            ) {
+
+                return;
+
+            }
+
+            const nombreProyecto =
+
+                data.producciones[0].proyecto;
+
+            document.getElementById(
+
+                "tituloProduccionesProyecto"
+
+            ).innerText =
+
+                `📊 Producciones de ${nombreProyecto}`;
+
+            data.producciones.forEach(item => {
+
+                tabla.innerHTML += `
+
+                <tr>
+
+                    <td>${item.id}</td>
+
+                    <td>
+
+                        ${new Date(
+                    item.fecha
+                ).toLocaleString()}
+
+                    </td>
+
+                    <td>${item.cantidad}</td>
+
+                    <td>${item.estado}</td>
+
+                    <td>
+
+                        $${item.costo_total.toFixed(2)}
+
+                    </td>
+
+                    <td>
+
+                        $${item.costo_unitario.toFixed(2)}
+
+                    </td>
+
+                    <td>
+
+                        <button
+
+                            onclick="verCostosProduccion(
+                                ${item.id}
+                            )">
+
+                            👁 Costos
+
+                        </button>
+
+                    </td>
+
+                </tr>
+
+            `;
+
+            });
+
+        });
+
+}
+
+
 // ======================================
 // Alertas
 // ======================================
@@ -1972,5 +2159,6 @@ document.addEventListener("DOMContentLoaded", () => {
     cargarGraficoTopComponentes();
     cargarGraficoTopConsumidos();
     cargarAlertasStock();
+    cargarCostosProyecto();
 
 });

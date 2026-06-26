@@ -305,6 +305,7 @@
 
     <br>
 
+    <h3 id="tituloCostosProduccion"></h3>
     <table>
 
         <thead>
@@ -468,6 +469,80 @@
         </table>
 
     </div>
+
+    <!-- ========================= -->
+    <!-- Costos --- >
+    <!-- ========================= -->
+
+    <h2>📊 Costos por Proyecto</h2>
+
+    <button onclick="cargarCostosProyecto()">
+        Actualizar
+    </button>
+
+    <table>
+
+        <thead>
+
+            <tr>
+
+                <th>ID</th>
+
+                <th>Proyecto</th>
+
+                <th>Producciones</th>
+
+                <th>Unidades</th>
+
+                <th>Costo Acumulado</th>
+
+                <th>Costo Promedio</th>
+
+                <th>Acciones</th>
+
+            </tr>
+
+        </thead>
+
+        <tbody id="tablaCostosProyecto">
+
+        </tbody>
+
+    </table>
+
+    <h3 id="tituloProduccionesProyecto">
+
+    </h3>
+
+    <table>
+
+        <thead>
+
+            <tr>
+
+                <th>ID</th>
+
+                <th>Fecha</th>
+
+                <th>Cantidad</th>
+
+                <th>Estado</th>
+
+                <th>Costo Total</th>
+
+                <th>Costo Unidad</th>
+
+                <th>Acciones</th>
+
+            </tr>
+
+        </thead>
+
+        <tbody id="tablaProduccionesProyecto">
+
+        </tbody>
+
+    </table>
 
     <!-- ========================= -->
     <!-- 📊 Graficos MENSUALES -->

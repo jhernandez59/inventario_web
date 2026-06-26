@@ -2,7 +2,7 @@ from flask import Flask, jsonify, request, render_template
 from modules.inventario import obtener_estado_inventario, registrar_scrap
 from modules.movimientos import obtener_historial_movimientos, obtener_tipo_movimiento_id
 from modules.compras import recibir_item_orden, registrar_compra, crear_orden_compra, recibir_orden_compra
-from modules.produccion import leer_bom, obtener_costo_produccion, obtener_detalle_costos_produccion, procesar_produccion, rollback_produccion, simular_produccion
+from modules.produccion import leer_bom, obtener_costo_produccion, obtener_costos_por_proyecto, obtener_detalle_costos_produccion, obtener_producciones_proyecto, procesar_produccion, rollback_produccion, simular_produccion
 from modules.database import get_connection
 from modules.proyectos import obtener_proyectos
 import modules.bom_import
@@ -1186,7 +1186,82 @@ def endpoint_detalle_costos(
 
         conn.close()
 
+# ==========================================
+# Endpoint para obtener los costos de producción por proyecto
+# ==========================================
+@app.route("/api/costos_proyecto", methods=["GET"])
+def obtener_costos_proyecto():
 
+    try:
+
+        conn = get_connection()
+
+        cursor = conn.cursor()
+
+        proyectos = obtener_costos_por_proyecto(cursor)
+
+        conn.close()
+
+        return jsonify({
+
+            "total": len(proyectos),
+
+            "proyectos": proyectos
+
+        })
+
+    except Exception as e:
+
+        return jsonify({
+
+            "éxito": False,
+
+            "mensaje": str(e)
+
+        }), 500
+
+# ==========================================
+# Endpoint para obtener los costos de producción de un proyecto específico
+# ==========================================
+@app.route("/api/costos_proyecto/<int:proyecto_id>")
+def api_costos_proyecto(proyecto_id):
+
+    try:
+
+        conn = get_connection()
+
+        cursor = conn.cursor()
+
+        producciones = obtener_producciones_proyecto(
+
+            cursor,
+
+            proyecto_id
+
+        )
+
+        conn.close()
+
+        return jsonify({
+
+            "éxito": True,
+
+            "proyecto_id": proyecto_id,
+
+            "producciones": producciones
+
+        })
+
+    except Exception as e:
+
+        return jsonify({
+
+            "éxito": False,
+
+            "mensaje": str(e)
+
+        }), 500
+            
 
 if __name__ == "__main__":
     app.run(debug=True)

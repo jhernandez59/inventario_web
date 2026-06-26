@@ -804,3 +804,196 @@ def calcular_costo_estimado(
             round(costo_unitario, 2)
 
     }    
+
+def obtener_costos_por_proyecto(cursor):
+    # producciones y unidades que tiene cada proyecto
+    cursor.execute("""
+        SELECT
+
+            p.proyecto_id,
+
+            pr.nombre AS proyecto,
+
+            COUNT(*) AS producciones,
+
+            SUM(p.cantidad) AS unidades
+
+        FROM Produccion p
+
+        INNER JOIN Proyectos pr
+            ON pr.id = p.proyecto_id
+
+        WHERE p.estado = 'COMPLETADA'
+
+        GROUP BY
+
+            p.proyecto_id,
+
+            pr.nombre
+
+        ORDER BY pr.nombre
+    """)
+
+    proyectos = [
+
+        dict(row)
+
+        for row in cursor.fetchall()
+
+    ]
+
+    for proyecto in proyectos:
+        # calcular costo total de producción para cada proyecto
+        cursor.execute("""
+
+            SELECT
+
+                SUM(
+                    cp.cantidad *
+                    cp.costo_unitario
+                ) AS costo_total
+
+            FROM Produccion p
+
+            INNER JOIN ConsumoProduccion cp
+
+                ON cp.produccion_id = p.id
+
+            WHERE
+
+                p.proyecto_id = ?
+
+                AND
+
+                p.estado = 'COMPLETADA'
+
+        """, (
+
+            proyecto["proyecto_id"],
+
+        ))
+
+        fila = cursor.fetchone()
+
+        costo_total = 0
+
+        if fila and fila["costo_total"]:
+
+            costo_total = fila["costo_total"]
+
+        proyecto["costo_total"] = round(
+
+            costo_total,
+
+            2
+
+        )
+
+        if proyecto["unidades"] > 0:
+
+            proyecto["costo_promedio"] = round(
+
+                costo_total /
+
+                proyecto["unidades"],
+
+                2
+
+            )
+
+        else:
+
+            proyecto["costo_promedio"] = 0
+
+    return proyectos
+
+def obtener_producciones_proyecto(cursor, proyecto_id):
+
+    cursor.execute("""
+
+        SELECT
+
+            p.id,
+
+            p.proyecto_id,
+
+            pr.nombre AS proyecto,
+
+            p.fecha,
+
+            p.cantidad,
+
+            p.estado,
+
+            COALESCE(
+
+                SUM(
+
+                    cp.cantidad *
+                    cp.costo_unitario
+
+                ),
+
+                0
+
+            ) AS costo_total
+
+        FROM Produccion p
+
+        INNER JOIN Proyectos pr
+
+            ON pr.id = p.proyecto_id
+
+        LEFT JOIN ConsumoProduccion cp
+
+            ON cp.produccion_id = p.id
+
+        WHERE
+
+            p.proyecto_id = ?
+
+            AND
+
+            p.estado = 'COMPLETADA'
+
+        GROUP BY
+
+            p.id,
+
+            p.proyecto_id,
+
+            pr.nombre,
+
+            p.fecha,
+
+            p.cantidad,
+
+            p.estado
+
+        ORDER BY
+
+            p.fecha DESC
+
+    """, (
+
+        proyecto_id,
+
+    ))
+
+    producciones = []
+
+    for row in cursor.fetchall():
+
+        item = dict(row)
+
+        item["costo_unitario"] = round(
+
+            item["costo_total"] / item["cantidad"],
+
+            2
+
+        ) if item["cantidad"] > 0 else 0
+
+        producciones.append(item)
+
+    return producciones
