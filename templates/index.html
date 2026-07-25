@@ -164,210 +164,454 @@
 
 <body>
 
-    <h1>📦 Sistema de Inventario</h1>
+    <header>
 
-    <!-- ========================= -->
-    <!-- 🧾 IMPORTAR BOM -->
-    <!-- ========================= -->
+        <h1>📦 Sistema de Inventario</h1>
 
-    <h2>📂 Importar BOM</h2>
+    </header>
 
-    <form id="formImportarBOM">
 
-        <input type="text" id="nombreProyecto" placeholder="Nombre proyecto" required>
+    <main>
 
-        <input type="text" id="versionProyecto" placeholder="Versión" value="v1.0">
+        <!-- ====================================================== -->
+        <!-- 📂 MÓDULO BOM -->
+        <!-- ====================================================== -->
+        <section id="bom">
 
-        <input type="file" id="archivoBOM" accept=".csv" required>
+            <h2>📂 Importar BOM</h2>
 
-        <button type="submit">
-            🚀 Importar BOM
-        </button>
+            <form id="formImportarBOM">
 
-    </form>
+                <input type="text" id="nombreProyecto" placeholder="Nombre proyecto" required>
 
-    <p id="resultadoImportacion"></p>
+                <input type="text" id="versionProyecto" placeholder="Versión" value="v1.0">
 
-    <hr>
+                <input type="file" id="archivoBOM" accept=".csv" required>
 
-    <h2>🔄 Sincronización</h2>
+                <button type="submit">
+                    🚀 Importar BOM
+                </button>
 
-    <button id="btnSyncInventario">
-        🔄 Sincronizar Inventario
-    </button>
+            </form>
 
-    <p id="resultadoSync"></p>
+            <p id="resultadoImportacion"></p>
 
-    <hr>
+            <hr>
 
-    <!-- ========================= -->
-    <!-- 🔍 COMPARAR BOMs -->
-    <!-- ========================= -->
+            <h2>🔄 Sincronización</h2>
 
-    <h2>🔍 Comparar BOMs</h2>
+            <button id="btnSyncInventario">
+                🔄 Sincronizar Inventario
+            </button>
 
-    <form id="formCompararBOM">
+            <p id="resultadoSync"></p>
 
-        <select id="bomA"></select>
+            <hr>
 
-        <select id="bomB"></select>
+            <h2>🔍 Comparar BOMs</h2>
 
-        <button type="submit">
-            🔍 Comparar
-        </button>
+            <form id="formCompararBOM">
 
-    </form>
+                <select id="bomA"></select>
 
-    <div id="resultadoComparacion"></div>
+                <select id="bomB"></select>
 
-    <hr>
+                <button type="submit">
+                    🔍 Comparar
+                </button>
 
-    <!-- ========================= -->
-    <!-- 🧾 FORMULARIO DE COMPRA -->
-    <!-- ========================= -->
+            </form>
 
-    <h2>Registrar Compra</h2>
+            <div id="resultadoComparacion"></div>
 
-    <form id="formCompra">
-        <input type="number" id="componente_id" placeholder="ID componente" required>
-        <input type="number" id="cantidad" placeholder="Cantidad" required>
-        <button type="submit">Registrar</button>
-    </form>
+            <hr>
+            <hr>
 
-    <p id="mensaje"></p>
+        </section>
 
-    <hr>
+        <!-- ====================================================== -->
+        <!-- 📦 MÓDULO INVENTARIO -->
+        <!-- ====================================================== -->
+        <section id="inventario">
 
-    <!-- ========================= -->
-    <!-- 📦 INVENTARIO -->
-    <!-- ========================= -->
+            <h2>Registrar Compra</h2>
 
-    <h2>Inventario</h2>
+            <form id="formCompra">
+                <input type="number" id="componente_id" placeholder="ID componente" required>
+                <input type="number" id="cantidad" placeholder="Cantidad" required>
+                <button type="submit">Registrar</button>
+            </form>
 
-    <!-- Filtro de búsqueda (no implementado aún) -->
-    <input type="text" id="busqueda" placeholder="Buscar componente (ej: 10k, ESP32)">
-    <br><br>
+            <p id="mensaje"></p>
 
-    <table border="1">
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Cantidad</th>
-                <th>Acciones</th>
-            </tr>
-        </thead>
-        <tbody id="tablaInventario"></tbody>
-    </table>
+            <h2>Inventario</h2>
 
-    <p id="total"></p>
+            <!-- Filtro de búsqueda (no implementado aún) -->
+            <input type="text" id="busqueda" placeholder="Buscar componente (ej: 10k, ESP32)">
+            <br><br>
 
-    <hr>
+            <table border="1">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Cantidad</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaInventario"></tbody>
+            </table>
 
-    <!-- ========================= -->
-    <!-- 📜 MOVIMIENTOS -->
-    <!-- ========================= -->
+            <p id="total"></p>
 
-    <h2>Historial de Movimientos</h2>
+            <hr>
 
-    <!-- Filtro de búsqueda (no implementado aún) -->
-    <!-- El mismo filtro se usa para inventario y movimientos -->
+            <h2>Historial de Movimientos</h2>
 
-    <table border="1">
-        <thead>
-            <tr>
-                <th>Fecha</th>
-                <th>Componente</th>
-                <th>Tipo</th>
-                <th>Cantidad</th>
-                <th>Referencia</th>
-            </tr>
-        </thead>
-        <tbody id="tablaMovimientos"></tbody>
-    </table>
+            <!-- Filtro de búsqueda (no implementado aún) -->
+            <!-- El mismo filtro se usa para inventario y movimientos -->
 
-    <!-- Historial de Producción -->
-    <h3>📜 Historial de Producción</h3>
-    <table border="1">
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Proyecto</th>
-                <th>Cantidad</th>
-                <th>Fecha</th>
-                <th>Estado</th>
-                <th>Costo Total</th>
-                <th>Costo Unidad</th>
-                <th>Acciones</th>
-            </tr>
-        </thead>
-        <tbody id="tablaProduccionHistorial"></tbody>
-    </table>
+            <table border="1">
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Componente</th>
+                        <th>Tipo</th>
+                        <th>Cantidad</th>
+                        <th>Referencia</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaMovimientos"></tbody>
+            </table>
 
-    <br>
+            <h2>
+                ⚠️ Alertas Inventario
+            </h2>
 
-    <h3 id="tituloCostosProduccion"></h3>
-    <table>
+            <div id="alertasStock">
 
-        <thead>
+            </div>
 
-            <tr>
+            <hr>
+            <hr>
 
-                <th>Componente</th>
+        </section>
 
-                <th>Cantidad</th>
+        <!-- ====================================================== -->
+        <!-- 🏭  MÓDULO PRODUCCION -->
+        <!-- ====================================================== -->
+        <section id="produccion">
 
-                <th>Costo Unitario</th>
+            <h2>🏭 Producción</h2>
 
-                <th>Subtotal</th>
+            <!-- ====================================================== -->
+            <!-- Simulacion: Seleccionar proyecto y cantidad a producir -->
+            <!-- ====================================================== -->
+            <form id="formProduccion">
+                <select id="proyecto_id" required>
+                    <option value="">Seleccione un proyecto</option>
+                </select>
+                <input type="number" id="cantidad_producir" min="1" value="1" required>
 
-            </tr>
+                <button type="submit">Simular</button>
+            </form>
 
-        </thead>
+            <p id="resultadoProduccion"></p>
 
-        <tbody id="tablaCostosProduccion">
+            <hr>
 
-        </tbody>
+            <!-- ========================================== -->
+            <!-- Materiales requeridos -->
+            <!-- ========================================== -->
+            <h3>📋 Materiales requeridos</h3>
+            <table border="1">
+                <thead>
+                    <tr>
+                        <th>Componente</th>
+                        <th>Disponible</th>
+                        <th>Necesario</th>
+                        <th>Faltante</th>
+                        <th>Equivalentes</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaProduccion"></tbody>
+            </table>
 
-    </table>
+            <hr>
 
-    <!-- Produccion -->
-    <hr>
+            <!-- ========================================== -->
+            <!-- Costos estimados -->
+            <!-- ========================================== -->
+            <h3>💰 Resumen de Costos</h3>
+            <div id="resumenCostos"></div>
 
-    <h2>🏭 Producción</h2>
+            <hr>
 
-    <form id="formProduccion">
-        <select id="proyecto_id" required>
-            <option value="">Seleccione un proyecto</option>
-        </select>
-        <input type="number" id="cantidad_producir" min="1" value="1" required>
+            <!-- ========================================== -->
+            <!-- Componentes faltantes -->
+            <!-- ========================================== -->
+            <h3>⚠️🛒 Componentes faltantes</h3>
 
-        <button type="submit">Simular</button>
-    </form>
+            <ul id="listaCompras"></ul>
 
-    <p id="resultadoProduccion"></p>
+            <hr>
 
-    <h3>📊 Detalle</h3>
-    <table border="1">
-        <thead>
-            <tr>
-                <th>Componente</th>
-                <th>Disponible</th>
-                <th>Necesario</th>
-                <th>Faltante</th>
-                <th>Equivalentes</th>
-            </tr>
-        </thead>
-        <tbody id="tablaProduccion"></tbody>
-    </table>
+            <!-- ========================================== -->
+            <!-- Acciones -->
+            <!-- ========================================== -->
 
-    <h3>🛒 Sugerencias de compra</h3>
-    <ul id="listaCompras"></ul>
-    <div id="resumenCostos"></div>
-    <button id="btnComprar" style="display:none;">
-        🛒 Comprar sugerencias
-    </button>
+            <div id="accionesProduccion">
 
-    <button id="btnProducir" style="display:none;">✅ Ejecutar Producción</button>
+                <button id="btnProducir" style="display:none;">
+
+                    ✅ Ejecutar Producción
+
+                </button>
+
+            </div>
+
+            <hr>
+
+            <!-- ========================================== -->
+            <!-- Historial -->
+            <!-- ========================================== -->
+            <h3>📜 Historial de Producción</h3>
+            <table border="1">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Proyecto</th>
+                        <th>Cantidad</th>
+                        <th>Fecha</th>
+                        <th>Estado</th>
+                        <th>Costo Total</th>
+                        <th>Costo Unidad</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaProduccionHistorial"></tbody>
+            </table>
+
+            <hr>
+            <hr>
+
+        </section>
+
+        <!-- ====================================================== -->
+        <!-- 🛒  MÓDULO COMPRAS -->
+        <!-- ====================================================== -->
+        <section id="compras">
+
+            <h2>🛒 Órdenes de Compra</h2>
+
+            <h2>Resumen Compras</h2>
+
+            <div id="resumenCompras" class="contenedor-resumen">
+
+            </div>
+
+            <div class="filtros-ordenes">
+
+                <input type="text" id="buscarOrden" placeholder="Buscar ID...">
+
+                <select id="filtroEstado">
+
+                    <option value="">
+                        Todos
+                    </option>
+
+                    <option value="PENDIENTE">
+                        Pendientes
+                    </option>
+
+                    <option value="RECIBIDA">
+                        Recibidas
+                    </option>
+
+                </select>
+
+            </div>
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th onclick="ordenarOrdenes('id')">
+                            ID
+                        </th>
+
+                        <th onclick="ordenarOrdenes('fecha')">
+                            Fecha
+                        </th>
+
+                        <th onclick="ordenarOrdenes('estado')">
+                            Estado
+                        </th>
+
+                        <th onclick="ordenarOrdenes('total')">
+                            Total
+                        </th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+
+                <tbody id="tablaOrdenesCompra">
+
+                </tbody>
+
+            </table>
+
+            <div id="paginacionOrdenes" class="paginacion">
+
+            </div>
+
+            <h3 id="tituloDetalleOrden">
+                Detalle Orden
+            </h3>
+
+            <div id="panelDetalleOrden">
+
+                <p id="infoDetalleOrden">
+                    Seleccione una orden...
+                </p>
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Estado</th>
+                            <th>Componente</th>
+                            <th>Cantidad</th>
+                            <th>Cantidad Recibida</th>
+                            <th>Pendiente</th>
+                            <th>Acción</th>
+                            <th>Precio Unitario</th>
+                            <th>Subtotal</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="tablaDetalleOrden">
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <hr>
+            <hr>
+        </section>
+
+        <!-- ====================================================== -->
+        <!-- 💰  MÓDULO COSTOS -->
+        <!-- ====================================================== -->
+        <section id="costos">
+            <h2>📊 Costos por Proyecto</h2>
+
+            <button onclick="cargarCostosProyecto()">
+                Actualizar
+            </button>
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>ID</th>
+
+                        <th>Proyecto</th>
+
+                        <th>Producciones</th>
+
+                        <th>Unidades</th>
+
+                        <th>Costo Acumulado</th>
+
+                        <th>Costo Promedio</th>
+
+                        <th>Acciones</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody id="tablaCostosProyecto">
+
+                </tbody>
+
+            </table>
+
+            <h3 id="tituloProduccionesProyecto">
+
+            </h3>
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>ID</th>
+
+                        <th>Fecha</th>
+
+                        <th>Cantidad</th>
+
+                        <th>Estado</th>
+
+                        <th>Costo Total</th>
+
+                        <th>Costo Unidad</th>
+
+                        <th>Acciones</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody id="tablaProduccionesProyecto">
+
+                </tbody>
+
+            </table>
+
+            <h3 id="tituloCostosProduccion"></h3>
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>Componente</th>
+
+                        <th>Cantidad</th>
+
+                        <th>Costo Unitario</th>
+
+                        <th>Subtotal</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody id="tablaCostosProduccion">
+
+                </tbody>
+
+            </table>
+
+            <hr>
+            <hr>
+
+        </section>
+
+        <!-- ====================================================== -->
+        <!-- 📊  MÓDULO REPORTES -->
+        <!-- ====================================================== -->
+        <section id="reportes">
+
+        </section>
+
+    </main>
 
 
     <!-- ========================= -->
@@ -375,174 +619,7 @@
     <!-- ========================= -->
     <hr>
 
-    <h2>🛒 Órdenes de Compra</h2>
 
-    <h2>Resumen Compras</h2>
-
-    <div id="resumenCompras" class="contenedor-resumen">
-
-    </div>
-
-    <div class="filtros-ordenes">
-
-        <input type="text" id="buscarOrden" placeholder="Buscar ID...">
-
-        <select id="filtroEstado">
-
-            <option value="">
-                Todos
-            </option>
-
-            <option value="PENDIENTE">
-                Pendientes
-            </option>
-
-            <option value="RECIBIDA">
-                Recibidas
-            </option>
-
-        </select>
-
-    </div>
-
-    <table>
-
-        <thead>
-            <tr>
-                <th onclick="ordenarOrdenes('id')">
-                    ID
-                </th>
-
-                <th onclick="ordenarOrdenes('fecha')">
-                    Fecha
-                </th>
-
-                <th onclick="ordenarOrdenes('estado')">
-                    Estado
-                </th>
-
-                <th onclick="ordenarOrdenes('total')">
-                    Total
-                </th>
-                <th>Acciones</th>
-            </tr>
-        </thead>
-
-        <tbody id="tablaOrdenesCompra">
-
-        </tbody>
-
-    </table>
-
-    <div id="paginacionOrdenes" class="paginacion">
-
-    </div>
-
-    <h3 id="tituloDetalleOrden">
-        Detalle Orden
-    </h3>
-
-    <div id="panelDetalleOrden">
-
-        <p id="infoDetalleOrden">
-            Seleccione una orden...
-        </p>
-
-        <table>
-
-            <thead>
-                <tr>
-                    <th>Estado</th>
-                    <th>Componente</th>
-                    <th>Cantidad</th>
-                    <th>Cantidad Recibida</th>
-                    <th>Pendiente</th>
-                    <th>Acción</th>
-                    <th>Precio Unitario</th>
-                    <th>Subtotal</th>
-                </tr>
-            </thead>
-
-            <tbody id="tablaDetalleOrden">
-            </tbody>
-
-        </table>
-
-    </div>
-
-    <!-- ========================= -->
-    <!-- Costos --- >
-    <!-- ========================= -->
-
-    <h2>📊 Costos por Proyecto</h2>
-
-    <button onclick="cargarCostosProyecto()">
-        Actualizar
-    </button>
-
-    <table>
-
-        <thead>
-
-            <tr>
-
-                <th>ID</th>
-
-                <th>Proyecto</th>
-
-                <th>Producciones</th>
-
-                <th>Unidades</th>
-
-                <th>Costo Acumulado</th>
-
-                <th>Costo Promedio</th>
-
-                <th>Acciones</th>
-
-            </tr>
-
-        </thead>
-
-        <tbody id="tablaCostosProyecto">
-
-        </tbody>
-
-    </table>
-
-    <h3 id="tituloProduccionesProyecto">
-
-    </h3>
-
-    <table>
-
-        <thead>
-
-            <tr>
-
-                <th>ID</th>
-
-                <th>Fecha</th>
-
-                <th>Cantidad</th>
-
-                <th>Estado</th>
-
-                <th>Costo Total</th>
-
-                <th>Costo Unidad</th>
-
-                <th>Acciones</th>
-
-            </tr>
-
-        </thead>
-
-        <tbody id="tablaProduccionesProyecto">
-
-        </tbody>
-
-    </table>
 
     <!-- ========================= -->
     <!-- 📊 Graficos MENSUALES -->
@@ -574,13 +651,7 @@
         <canvas id="graficoTopConsumidos"></canvas>
     </div>
 
-    <h2>
-        ⚠️ Alertas Inventario
-    </h2>
 
-    <div id="alertasStock">
-
-    </div>
 
 
     <!-- ========================= -->

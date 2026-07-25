@@ -698,57 +698,6 @@ document.getElementById("btnProducir").addEventListener("click", async function 
     await cargarProduccion();
 });
 
-// Comprar todas las sugerencias
-// (si hay sugerencias generadas por la simulación de producción)
-// (este botón solo se muestra si hay sugerencias, controlado en mostrarResultadoProduccion)
-document.getElementById("btnComprar").addEventListener("click", async function () {
-
-    if (sugerenciasGlobal.length === 0) {
-        alert("No hay sugerencias de compra");
-        return;
-    }
-
-    if (!confirm("¿Deseas registrar todas las compras sugeridas?")) {
-        return;
-    }
-
-    for (const item of sugerenciasGlobal) {
-
-        try {
-            const response = await fetch("/api/compra", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    componente_id: item.componente_id,
-                    cantidad: item.cantidad_a_comprar,
-                    referencia: "Compra automática por producción"
-                })
-            });
-
-            const data = await response.json();
-
-            if (!data.éxito) {
-                console.error("Error comprando:", item.nombre, data.mensaje);
-            }
-
-        } catch (error) {
-            console.error("Error:", error);
-        }
-    }
-
-    alert("✅ Compras registradas");
-
-    // 🔄 refrescar inventario y movimientos
-    await cargarInventario();
-    await cargarMovimientos();
-
-});
-
-// 🔄 volver a simular automáticamente
-// document.getElementById("formProduccion").dispatchEvent(new Event("submit"));
-
 // Mostrar resultado de simulación de producción
 function mostrarResultadoProduccion(data) {
 
@@ -843,15 +792,18 @@ function mostrarResultadoProduccion(data) {
 
     // 🔥 RESUMEN DE COSTOS
     const resumenCostos = document.getElementById("resumenCostos");
+    const titulo = data.puede_producir
+        ? "💰 Costo estimado de producción"
+        : "💰 Costo estimado una vez comprados los materiales";
 
     if (
-        data.puede_producir &&
         data.costo_estimado !== undefined
     ) {
 
+
         resumenCostos.innerHTML = `
 
-        <h3>💰 Costos Estimados</h3>
+        <h3>${titulo}</h3>
 
         <p>
 
@@ -893,14 +845,6 @@ function mostrarResultadoProduccion(data) {
         });
     }
 
-    // 🔥 CONTROL BOTÓN COMPRAR
-    const btnComprar = document.getElementById("btnComprar");
-
-    if (data.sugerencias_compra.length > 0) {
-        btnComprar.style.display = "block";
-    } else {
-        btnComprar.style.display = "none";
-    }
 
     // 🔥 CONTROL BOTÓN PRODUCIR (AQUÍ SIEMPRE)
     const btnProducir = document.getElementById("btnProducir");
